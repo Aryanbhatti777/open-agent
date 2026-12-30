@@ -8,10 +8,12 @@ import ReactMarkdown from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
 import { Skeleton } from './Skeleton.tsx';
 import { MarkdownCodeBlock } from './MarkdownCodeBlock.tsx';
+import { TranslateMenu } from './TranslateMenu.tsx';
 
 type ActiveTool = { name: string; status: 'started' | 'finished' };
 
 type Props = {
+  conversationId?: string;
   messages: Message[];
   loading?: boolean;
   busy: boolean;
@@ -33,6 +35,7 @@ function isPersistedMessageId(id: string) {
 }
 
 export function MessageList({
+  conversationId,
   messages,
   loading = false,
   busy,
@@ -101,6 +104,7 @@ export function MessageList({
         ) : (
           <AssistantMessage
             key={message.id}
+            conversationId={conversationId}
             message={message}
             busy={busy}
             activeTools={activeTools}
@@ -115,6 +119,7 @@ export function MessageList({
 }
 
 function AssistantMessage({
+  conversationId,
   message,
   busy,
   activeTools,
@@ -122,6 +127,7 @@ function AssistantMessage({
   onRegenerate,
   onBranch,
 }: {
+  conversationId?: string;
   message: Message;
   busy: boolean;
   activeTools: ActiveTool[];
@@ -161,6 +167,14 @@ function AssistantMessage({
       {!pending && message.content && (
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <CopyButton text={message.content} />
+          {conversationId && isPersistedMessageId(message.id) && (
+            <TranslateMenu
+              key={`${message.id}:${message.content}`}
+              conversationId={conversationId}
+              messageId={message.id}
+              translations={message.translations}
+            />
+          )}
           {!busy && !message.stopped && isPersistedMessageId(message.id) && (
             <IconButton
               label="Branch from this message"

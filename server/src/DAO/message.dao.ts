@@ -1,5 +1,6 @@
 import { MessageModel, type TokenUsage } from '../models/message.model.js';
 import { Types } from 'mongoose';
+import type { TranslationLanguage } from '../agent/translateAgent.js';
 
 /** Provides persistence for a chat's messages. */
 export class MessageDAO {
@@ -95,6 +96,46 @@ export class MessageDAO {
     return MessageModel.findOne({ _id: messageId, chatId }).exec();
   }
 
+  /** Finds an assistant message only when it belongs to this user and chat. */
+  async findAssistantForUserInChat(messageId: string, chatId: string, userId: string) {
+    return MessageModel.findOne({ _id: messageId, chatId, userId, role: 'assistant' }).exec();
+  }
+
+  /** Saves a translation once, without replacing a cached result or racing regenerated content. */
+  async saveTranslation(input: {
+    messageId: string;
+    chatId: string;
+    userId: string;
+    content: string;
+    language: TranslationLanguage;
+    translation: string;
+  }): Promise<string | null> {
+    const key = `translations.${input.language}`;
+    const updated = await MessageModel.findOneAndUpdate(
+      {
+        _id: input.messageId,
+        chatId: input.chatId,
+        userId: input.userId,
+        role: 'assistant',
+        content: input.content,
+        [key]: { $exists: false },
+      },
+      { $set: { [key]: input.translation } },
+      { new: true, runValidators: true },
+    ).exec();
+
+    if (updated) return updated.translations?.get(input.language) ?? null;
+
+    const current = await MessageModel.findOne({
+      _id: input.messageId,
+      chatId: input.chatId,
+      userId: input.userId,
+      role: 'assistant',
+      content: input.content,
+    }).exec();
+    return current?.translations?.get(input.language) ?? null;
+  }
+
   /** Gets messages up to the selected message in order. */
   async findBatchThroughMessage(
     chatId: string,
@@ -149,7 +190,10 @@ export class MessageDAO {
           toolsUsed: input.toolsUsed,
           ...(input.usage ? { usage: input.usage } : {}),
         },
-        ...(!input.usage ? { $unset: { usage: 1 } } : {}),
+        $unset: {
+          translations: 1,
+          ...(!input.usage ? { usage: 1 } : {}),
+        },
       },
       { new: true, runValidators: true },
     ).exec();
