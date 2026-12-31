@@ -3,6 +3,7 @@ import express from 'express';
 import helmet from 'helmet';
 import mongoose from 'mongoose';
 import { buildAgent } from './agent/agent.js';
+import { buildFollowUpAgent } from './agent/followUpAgent.js';
 import { DEFAULT_RESPONSE_STYLE, type ResponseStyle } from './agent/responseStyles.js';
 import { buildSummaryAgent } from './agent/summaryAgent.js';
 import { buildTitleAgent } from './agent/titleAgent.js';
@@ -40,6 +41,7 @@ export function createApp(deps: {
   buildAgent?: typeof buildAgent;
   buildTitleAgent?: typeof buildTitleAgent;
   buildSummaryAgent?: typeof buildSummaryAgent;
+  buildFollowUpAgent?: typeof buildFollowUpAgent;
   buildTranslationAgent?: typeof buildTranslationAgent;
   authController?: AuthController;
   rateLimitStore?: RateLimitStore;
@@ -58,6 +60,7 @@ export function createApp(deps: {
       : defaultAgent();
   const getTitleAgent = lazy(() => (deps.buildTitleAgent ?? buildTitleAgent)());
   const getSummaryAgent = lazy(() => (deps.buildSummaryAgent ?? buildSummaryAgent)());
+  const getFollowUpAgent = lazy(() => (deps.buildFollowUpAgent ?? buildFollowUpAgent)());
   const getTranslationAgent = lazy(() => (deps.buildTranslationAgent ?? buildTranslationAgent)());
   app.use(createRequestId({ logRequests: config.nodeEnv !== 'test' }));
   app.use(helmet());
@@ -80,7 +83,7 @@ export function createApp(deps: {
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
   app.use('/api/auth', createAuthRouter(deps.authController ?? defaultAuthController));
-  app.use('/api/conversation', createChatRouter(new ChatController(getAgent, getTitleAgent, getSummaryAgent, undefined, undefined, undefined, getTranslationAgent)));
+  app.use('/api/conversation', createChatRouter(new ChatController(getAgent, getTitleAgent, getSummaryAgent, undefined, undefined, undefined, getFollowUpAgent, getTranslationAgent)));
   app.use('/api/tools', createToolRouter(new ToolController(tools)));
   app.use('/api/usage', createUsageRouter(new UsageController()));
   app.use(notFoundMiddleware);
