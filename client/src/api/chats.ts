@@ -1,3 +1,4 @@
+
 import { request, requestStream } from './client.ts';
 
 export type ResponseStyle = 'default' | 'concise' | 'detailed' | 'friendly';
@@ -39,6 +40,11 @@ export type ActiveTool = {
   status: 'started' | 'finished';
   input?: string;
 };
+
+export type Source = {
+  title: string;
+  url: string;
+};
 export type Message = {
   id: string;
   role: 'user' | 'assistant';
@@ -48,6 +54,7 @@ export type Message = {
   translations?: Partial<Record<TranslationLanguage, string>>;
   usage?: TokenUsage;
   stopped?: boolean;
+  sources?: Source[];
 };
 export type ChatAttachment = { name: string; text: string };
 

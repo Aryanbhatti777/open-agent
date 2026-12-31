@@ -35,6 +35,10 @@ export class MessageDAO {
     toolsUsed?: string[];
     toolSteps?: ToolStep[];
     usage?: TokenUsage;
+    sources?: {
+      title: string;
+      url: string;
+    }[];
   }) {
     return MessageModel.create(input);
   }
@@ -210,6 +214,10 @@ export class MessageDAO {
     toolsUsed: string[];
     toolSteps: ToolStep[];
     usage?: TokenUsage;
+    sources: {
+      title: string;
+      url: string;
+    }[];
   }) {
     return MessageModel.findOneAndUpdate(
       {
@@ -224,6 +232,7 @@ export class MessageDAO {
           toolsUsed: input.toolsUsed,
           toolSteps: input.toolSteps,
           ...(input.usage ? { usage: input.usage } : {}),
+          sources: input.sources,
         },
         $unset: {
           translations: 1,
