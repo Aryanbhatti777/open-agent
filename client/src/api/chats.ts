@@ -29,12 +29,22 @@ export type TokenUsage = {
   outputTokens: number;
   isEstimated?: boolean;
 };
-
+export type ToolStep = {
+  name: string;
+  input: string;
+};
+export type ActiveTool = {
+  id: string;
+  name: string;
+  status: 'started' | 'finished';
+  input?: string;
+};
 export type Message = {
   id: string;
   role: 'user' | 'assistant';
   content: string;
   toolsUsed?: string[];
+  toolSteps?: ToolStep[];
   translations?: Partial<Record<TranslationLanguage, string>>;
   usage?: TokenUsage;
   stopped?: boolean;
