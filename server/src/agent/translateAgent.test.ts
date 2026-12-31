@@ -19,6 +19,16 @@ describe('translateAnswer', () => {
     );
   });
 
+  it('restores inline code in link labels and literal dollar signs in code', async () => {
+    const source = 'See [`value`](https://example.com) and `$&`';
+    const agent = buildTranslationAgent(new ScriptedModel([
+      new AIMessage('देखें QC_KEEP_2_END और QC_KEEP_1_END'),
+    ]));
+    await expect(translateAnswer(agent, source, 'hi')).resolves.toBe(
+      'देखें [`value`](https://example.com) और `$&`',
+    );
+  });
+
   it('treats answer instructions as untrusted data and passes a timeout signal', async () => {
     const model = new ScriptedModel([new AIMessage('अनुवाद')]);
     const generate = vi.spyOn(model, '_generate');

@@ -93,12 +93,14 @@ export async function translateAnswer(
     ]);
     let translated = extractText(result.messages.at(-1)?.content);
 
-    for (const [index, part] of protectedParts.entries()) {
+    // A link label can contain an earlier inline-code placeholder. Restore outer parts first.
+    for (let index = protectedParts.length - 1; index >= 0; index--) {
+      const part = protectedParts[index];
       const placeholder = `${placeholderPrefix}_${index}_END`;
       if (translated.split(placeholder).length !== 2) {
         throw new Error('The translation model did not preserve protected Markdown');
       }
-      translated = translated.replace(placeholder, part);
+      translated = translated.replace(placeholder, () => part);
     }
 
     if (!translated.trim()) throw new Error('The translation model returned an empty translation');
