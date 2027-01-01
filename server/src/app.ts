@@ -11,6 +11,7 @@ import { buildTranslationAgent } from './agent/translateAgent.js';
 import { config } from './config/env.js';
 import { authController as defaultAuthController } from './controller/auth.controller.js';
 import { ChatController } from './controller/chat.controller.js';
+import { ImportController } from './controller/import.controller.js';
 import type { AuthController } from './controller/auth.controller.js';
 import { ToolController } from './controller/tool.controller.js';
 import { UsageController } from './controller/usage.controller.js';
@@ -25,6 +26,7 @@ import { notFoundMiddleware } from './middleware/notFound.middleware.js';
 import { createRequestId } from './middleware/requestId.middleware.js';
 import { createAuthRouter } from './routes/auth.routes.js';
 import { createChatRouter } from './routes/chat.routes.js';
+import { createImportRouter } from './routes/import.routes.js';
 import { createToolRouter } from './routes/tool.routes.js';
 import { createUsageRouter } from './routes/usage.routes.js';
 import { sendError, sendSuccess } from './utils/apiResponse.js';
@@ -81,6 +83,7 @@ export function createApp(deps: {
     app.use('/api/auth', createApiRateLimit({ store, limit: AUTH_RATE_LIMIT, keyPrefix: 'auth', methods: ['POST'] }));
     app.use('/api', createApiRateLimit({ store }));
   }
+  app.use('/api/import', createImportRouter(new ImportController()));
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
   app.use('/api/auth', createAuthRouter(deps.authController ?? defaultAuthController));
